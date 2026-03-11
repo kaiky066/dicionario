@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Língua Portuguesa | Dicionário Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-[#F8FAFC] min-h-screen">
+
+    <div id="login-screen" class="fixed inset-0 flex items-center justify-center z-[100] p-4 bg-slate-900/90">
+        <div class="p-10 rounded-[2rem] shadow-2xl w-full max-w-sm text-center bg-white">
+            <h2 class="text-3xl font-extrabold mb-8 text-slate-900">Portal Lexicon</h2>
+            <input type="text" id="room-code" placeholder="CÓDIGO DA SALA" class="w-full bg-slate-100 p-4 rounded-2xl mb-4 uppercase text-center font-bold outline-none">
+            <button onclick="validarAcesso()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-2xl">Entrar na Sala</button>
+        </div>
+    </div>
+
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="font-black text-slate-800">LEXICON</h1>
+                <span id="room-display" class="text-[10px] text-indigo-500 font-bold uppercase">Aguardando Login</span>
+            </div>
+            <div class="flex gap-4 items-center">
+                <button onclick="abrirFormSugerir()" class="text-indigo-600 font-bold text-sm flex items-center gap-1 bg-indigo-50 px-3 py-2 rounded-xl hover:bg-indigo-100 transition-colors">
+                    <i class="ph ph-plus-circle text-lg"></i> Sugerir Termo
+                </button>
+                <button onclick="abrirAdmin()" class="text-slate-600"><i class="ph ph-user-gear text-xl"></i></button>
+                <button onclick="fazerLogout()" class="text-rose-500 font-bold text-sm">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-extrabold text-slate-900 mb-8">O que deseja aprender?</h2>
+            <input type="text" id="search-input" onkeyup="filtrarTermos()" placeholder="Pesquisar termo..." class="w-full max-w-3xl p-6 rounded-2xl border border-slate-200 shadow-sm outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+        </div>
+        <div id="dictionary-container" class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </main>
+
+    <div id="detail-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[200] flex items-center justify-center p-6">
+        <div class="bg-white rounded-[2.5rem] p-10 w-full max-w-xl shadow-2xl relative">
+            <button onclick="fecharDetalhes()" class="absolute top-6 right-6 text-slate-400"><i class="ph ph-x-circle text-3xl"></i></button>
+            <div id="detail-content"></div>
+        </div>
+    </div>
+
+    <div id="modal-sugerir" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[200] flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] p-8 w-full max-w-lg shadow-2xl">
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">Propor Novo Termo</h3>
+            <p class="text-slate-500 mb-6 text-sm">Preencha os dados abaixo para enviar à professora.</p>
+            <div class="space-y-4">
+                <input type="text" id="sug-termo" placeholder="Ex: Metáfora" class="w-full p-4 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500">
+                <textarea id="sug-def" placeholder="Definição do termo..." class="w-full p-4 rounded-xl border border-slate-200 outline-none h-24 focus:ring-2 focus:ring-blue-500"></textarea>
+                <input type="text" id="sug-ex" placeholder="Exemplo: 'A vida é um palco'" class="w-full p-4 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="sug-autor" placeholder="Seu nome completo" class="w-full p-4 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-blue-500">
+                <div class="grid grid-cols-2 gap-3 mt-6">
+                    <button onclick="fecharModalSugerir()" class="p-4 bg-slate-100 text-slate-600 rounded-xl font-bold">Cancelar</button>
+                    <button onclick="enviarSugestao()" class="p-4 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200">Enviar Sugestão</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-6 z-[200]">
+        <div class="bg-white rounded-[2.5rem] p-10 w-full max-w-lg shadow-2xl overflow-y-auto max-h-[90vh]">
+            <h3 class="text-2xl font-black mb-6">Painel do Professor</h3>
+            <div id="report-content" class="space-y-4 mb-8"></div>
+            
+            <hr class="my-6 border-slate-100">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i class="ph ph-bell-ringing text-amber-500"></i> Sugestões Pendentes
+            </h3>
+            <div id="lista-sugestoes" class="space-y-4 mb-8">
+                </div>
+
+            <div class="flex gap-4">
+                <button onclick="fecharAdmin()" class="flex-1 p-4 bg-slate-900 text-white rounded-2xl font-bold">Fechar Painel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
